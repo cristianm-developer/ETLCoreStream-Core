@@ -44,6 +44,8 @@ export const recoverPointHandler = fromPromise<RecoverPointHandlerOutput, Recove
   async ({ input }) => {
     const { recoverModule, persistenceModule, viewerModule, recoveryPoint } = input;
 
+    await persistenceModule.updateMetrics(recoveryPoint.fileName);
+
     const metrics = await persistenceModule.getMetrics(recoveryPoint.fileName);
     const layout = recoverModule.availableLayouts.find(
       (layout) => layout.id === recoveryPoint.layoutId

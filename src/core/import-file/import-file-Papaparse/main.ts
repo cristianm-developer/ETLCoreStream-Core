@@ -35,6 +35,8 @@ export class ImportFilePapaparseModule implements IImportFileModule {
       this.config.worker = false;
     }
 
+    this.config.worker = false; //TODO: implement worker support
+
     this.logger.log("ImportFilePapaparseModule initialized", "debug", "constructor", this.id);
   }
 
@@ -86,7 +88,7 @@ export class ImportFilePapaparseModule implements IImportFileModule {
           chunkSize: this.config.chunkSize,
           dynamicTyping: false,
           skipEmptyLines: true,
-          chunk: async (results, parser) => {
+          chunk: (results, parser) => {
             signal?.throwIfAborted();
             parserInstance = parser;
 

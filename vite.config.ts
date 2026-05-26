@@ -21,6 +21,7 @@ export default defineConfig({
     eslint(),
   ],
   resolve: {
+    conditions: ["module", "browser", "import"],
     alias: {
       "@": resolve(__dirname, "src"),
       "@core": resolve(__dirname, "src/core"),
@@ -42,10 +43,7 @@ export default defineConfig({
       formats: ["es", "cjs"],
     },
     rollupOptions: {
-      external: ["xstate", "rxjs", "papaparse", "@preact/signals-core", "@xstate/graph"],
-      output: {
-        exports: "named",
-      },
+      external: ["rxjs", "papaparse","lodash-es", "streamsaver", "xstate","@preact/signals-core"],
     },
     sourcemap: false,
     emptyOutDir: true,

@@ -72,6 +72,8 @@ export interface BrowserProviderConfig {
   persistence: {
     /** Number of rows per persistence operation. */
     chunkSizeQtd?: number;
+    /** Name of db used */
+    dbName: string;
   };
 }
 
