@@ -89,6 +89,7 @@ export const stateMachineEditing = mainStateMachineSetup.createStateConfig({
             filter: context.viewPaginationInfo?.currentFilter ?? {},
             file: context.file!,
             abortSignal: context.abortController.signal,
+            context: context,
           } satisfies ExporterHandlerInput;
         },
         onDone: {
@@ -136,6 +137,12 @@ export const stateMachineEditing = mainStateMachineSetup.createStateConfig({
           ],
         },
         onDone: {
+          actions: [
+            raise(({ event }) => ({
+              type: "UPDATE_ERRORS_SET",
+              errorsMap: event.output as Map<string, number>,
+            })),
+          ],
           target: "#root.working.editing.updatingMetrics",
         },
       },
@@ -188,6 +195,12 @@ export const stateMachineEditing = mainStateMachineSetup.createStateConfig({
               ],
             },
             onDone: {
+              actions: [
+                raise(({ event }) => ({
+                  type: "UPDATE_ERRORS_SET",
+                  errorsMap: event.output as Map<string, number>,
+                })),
+              ],
               target: "localStepPipe",
             },
           },
@@ -212,6 +225,12 @@ export const stateMachineEditing = mainStateMachineSetup.createStateConfig({
               ],
             },
             onDone: {
+              actions: [
+                raise(({ event }) => ({
+                  type: "UPDATE_ERRORS_SET",
+                  errorsMap: event.output as Map<string, number>,
+                })),
+              ],
               target: "globalStepPipe",
             },
           },
@@ -236,6 +255,12 @@ export const stateMachineEditing = mainStateMachineSetup.createStateConfig({
               ],
             },
             onDone: {
+              actions: [
+                raise(({ event }) => ({
+                  type: "UPDATE_ERRORS_SET",
+                  errorsMap: event.output as Map<string, number>,
+                })),
+              ],
               target: "#root.working.editing.updatingMetrics",
             },
           },

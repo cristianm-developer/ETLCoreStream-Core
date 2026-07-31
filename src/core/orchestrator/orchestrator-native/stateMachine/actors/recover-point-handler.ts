@@ -1,7 +1,7 @@
 import type { IPersistenceModule } from "@/core/persistence";
 import type { IRecoverModule } from "@/core/recover/i-recover-module";
 import type { IViewerModule } from "@/core/viewer";
-import type { FileMetrics, LayoutBase } from "@/shared";
+import type { FileMetrics, LayoutBase, ValidationError } from "@/shared";
 import type { RecoverPoint } from "@/shared/schemes/recover-point";
 import { fromPromise } from "xstate";
 
@@ -38,6 +38,7 @@ export type RecoverPointHandlerOutput = {
   metrics: FileMetrics;
   layout: LayoutBase;
   file: File;
+  errorsMap: Map<string, number>;
 };
 
 export const recoverPointHandler = fromPromise<RecoverPointHandlerOutput, RecoverPointHandlerInput>(
@@ -60,10 +61,28 @@ export const recoverPointHandler = fromPromise<RecoverPointHandlerOutput, Recove
 
     const totalPages = viewerModule.getTotalPages(metrics.totalRows);
 
+    const errorsStream = persistenceModule.getErrorsStream({}).getReader();
+    const errorsMap = new Map<string, number>();
+    try {
+      while (true) {
+        const { done, value } = await errorsStream.read();
+        if (done) {
+          break;
+        }
+        const errors = value.errors as ValidationError[];
+        errors.forEach((error) => {
+          errorsMap.set(error.validationCode, (errorsMap.get(error.validationCode) ?? 0) + 1);
+        });
+      }
+    } finally {
+      errorsStream.releaseLock();
+    }
+
     return {
       metrics,
       layout,
       totalPages,
+      errorsMap,
       file: {
         name: recoveryPoint.fileName,
         size: recoveryPoint.fileSize,

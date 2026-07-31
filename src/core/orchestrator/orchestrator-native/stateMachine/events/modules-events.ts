@@ -11,7 +11,8 @@ export type ModuleEvents =
   | FirstChunkProcessedReadyEvent
   | FinishedPersistenceEvent
   | FinishedGlobalStepsEvent
-  | FinishedReadingDataEvent;
+  | FinishedReadingDataEvent
+  | UpdateErrorsSetEvent;
 
 export type StreamCreatedEvent = {
   type: "STREAM_CREATED";
@@ -52,4 +53,9 @@ export type FirstChunkProcessedReadyEvent = {
 
 export type FinishedReadingDataEvent = {
   type: "FINISHED_READING_DATA";
+};
+
+export type UpdateErrorsSetEvent = {
+  type: "UPDATE_ERRORS_SET";
+  errorsMap: Map<string, number>;
 };

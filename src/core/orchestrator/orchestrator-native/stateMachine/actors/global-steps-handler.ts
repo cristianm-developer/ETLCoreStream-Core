@@ -1,5 +1,5 @@
 import type { IGlobalStepsEngineModule } from "@/core/steps-engine/i-global-steps-engine-module";
-import type { LayoutBase, RowObject } from "@/shared";
+import type { LayoutBase, RowObject, ValidationError } from "@/shared";
 import type { Signal } from "@preact/signals-core";
 import { fromCallback } from "xstate";
 import type {
@@ -51,6 +51,7 @@ export const globalStepsHandler = fromCallback<
   };
 
   try {
+    const errorsMap = new Map<string, number>();
     (async () => {
       if (layout.globalSteps?.length === 0) {
         const rowsResult = await viewModule.getRowsWithPagination(
@@ -78,6 +79,14 @@ export const globalStepsHandler = fromCallback<
           const trasnformedStream = streamResult.pipeThrough(
             new TransformStream({
               transform: ({ rows, errors, removedErrors }: any, controller) => {
+                const _errorsDicc = errors as Record<number, ValidationError>;
+                for (const error of Object.values(_errorsDicc)) {
+                  errorsMap.set(
+                    error.validationCode,
+                    (errorsMap.get(error.validationCode) ?? 0) + 1
+                  );
+                }
+
                 removedErrorsAcc.push(...(removedErrors ?? []));
                 sendBackFirstChunkProcessedReady(rows);
                 controller.enqueue({ rows, errorDicc: errors });
@@ -102,6 +111,7 @@ export const globalStepsHandler = fromCallback<
         isFinished = true;
         sendBack({ type: "PROGRESS_UPDATED", progress: { value: null, label: "Global Steps" } });
         sendBack({ type: "FINISHED_GLOBAL_STEPS" });
+        sendBack({ type: "UPDATE_ERRORS_SET", errorsMap });
       });
 
     progress.subscribe((progress) => {

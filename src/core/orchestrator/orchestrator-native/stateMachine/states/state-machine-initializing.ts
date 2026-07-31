@@ -156,6 +156,7 @@ export const stateMachineInitializing = mainStateMachineSetup.createStateConfig(
                 metrics: ({ event }) => (event.output as RecoverPointHandlerOutput).metrics,
                 layout: ({ event }) => (event.output as RecoverPointHandlerOutput).layout,
                 file: ({ event }) => (event.output as RecoverPointHandlerOutput).file,
+                errorsMap: ({ event }) => (event.output as RecoverPointHandlerOutput).errorsMap,
                 viewPaginationInfo: ({ event }) => ({
                   totalPages: (event.output as RecoverPointHandlerOutput).totalPages,
                   currentPage: 1,
@@ -174,6 +175,14 @@ export const stateMachineInitializing = mainStateMachineSetup.createStateConfig(
               ),
             },
           },
+          exit: [
+            assign({
+              step: ({ context }) =>
+                context.step?.filter(
+                  (step) => step !== STEPS.RECOVERING.RECOVERING_FROM_RECOVERY_POINT
+                ) ?? [],
+            }),
+          ],
         },
       },
       exit: [

@@ -1,5 +1,5 @@
 import type { ILocalStepsEngineModule } from "@/core/steps-engine/i-local-steps-engine-module";
-import type { LayoutBase } from "@/shared";
+import type { LayoutBase, RowObject, ValidationError } from "@/shared";
 import type { Signal } from "@preact/signals-core";
 import { fromCallback } from "xstate";
 import type {
@@ -28,6 +28,8 @@ export const localStepsHandler = fromCallback<
     const { abortSignal, localStepEngine, stream, layout, totalEstimatedRows } = input;
     const progress = localStepEngine.progress;
 
+    const errorsMap = new Map<string, number>();
+
     const handledStream = localStepEngine.handleStream(
       stream,
       layout,
@@ -39,6 +41,19 @@ export const localStepsHandler = fromCallback<
         transform: (chunk, controller) => {
           try {
             abortSignal.throwIfAborted();
+
+            const _chunk = chunk as {
+              rows: RowObject[];
+              errorDicc: Record<number, ValidationError>;
+            };
+
+            if (_chunk.errorDicc) {
+              const _errorDicc = _chunk.errorDicc as Record<number, ValidationError>;
+              for (const error of Object.values(_errorDicc)) {
+                errorsMap.set(error.validationCode, (errorsMap.get(error.validationCode) ?? 0) + 1);
+              }
+            }
+
             controller.enqueue(chunk);
           } catch (error) {
             const isExpected =
@@ -65,6 +80,7 @@ export const localStepsHandler = fromCallback<
             type: "PROGRESS_UPDATED",
             progress: { value: null, label: "Handling Local Steps" },
           });
+          sendBack({ type: "UPDATE_ERRORS_SET", errorsMap });
         },
       })
     );

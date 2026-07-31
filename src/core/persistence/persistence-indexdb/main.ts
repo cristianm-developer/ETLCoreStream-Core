@@ -401,6 +401,13 @@ export class PersistenceIndexDbModule implements IPersistenceModule {
     if (filter.withErrors == true && !row.__isError) return false;
     if (filter.withoutErrors == true && row.__isError) return false;
 
+    if (
+      filter.withErrors &&
+      filter.withErrorCodeIncludes &&
+      !row.__isError?.includes(filter.withErrorCodeIncludes)
+    )
+      return false;
+
     if (filter.rowIdIn && filter.rowIdIn.length > 0 && !filter.rowIdIn.includes(row.__rowId))
       return false;
 

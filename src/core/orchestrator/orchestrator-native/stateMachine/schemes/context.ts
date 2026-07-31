@@ -63,6 +63,9 @@ export interface OrchestratorContext {
   /** Mapping column pairs as tuples [sourceColumn, targetColumn]; null when absent. */
   mappingColumnMapEntries: [string, string][] | null;
 
+  /** Set of error ids that have been encountered; null when none. */
+  errorsMap: Map<string, number> | null;
+
   /** Currently loaded rows in memory for viewing/editing; null when none. */
   currentRows: RowObject[] | null;
 
@@ -112,6 +115,7 @@ export const EMPTY_CONTEXT: OrchestratorContext = {
   initialProcessingDone: false,
   processingRows: false,
   mappingColumnMapEntries: null,
+  errorsMap: new Map<string, number>(),
   viewPaginationInfo: {
     currentPage: 1,
     totalPages: 1,

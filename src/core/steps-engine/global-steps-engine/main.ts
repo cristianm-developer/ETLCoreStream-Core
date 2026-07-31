@@ -113,12 +113,17 @@ export class GlobalStepsEngineModule implements IGlobalStepsEngineModule {
     }
 
     result.removedValidationErrors.forEach((removedValidationError) => {
-      rows[removedValidationError].__isError = undefined;
+      const row = rows.find((r) => r.__rowId == removedValidationError);
+      if (row) {
+        row.__isError = undefined;
+      }
     });
 
     result.validationErrors.forEach((validationError) => {
-      rows[validationError.__rowId].__isError =
-        `${validationError.headerKey}:${validationError.validationCode}`;
+      const row = rows.find((r) => r.__rowId == validationError.__rowId);
+      if (row) {
+        row.__isError = `${validationError.headerKey}:${validationError.validationCode}`;
+      }
     });
 
     return {

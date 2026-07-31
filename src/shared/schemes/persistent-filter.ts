@@ -31,6 +31,10 @@ export type RowFilter = {
    */
   withErrors?: boolean;
   /**
+   * When true, only rows that have the specified error code are returned.
+   */
+  withErrorCodeIncludes?: string;
+  /**
    * When true, only rows that do NOT have an error flag are returned.
    */
   withoutErrors?: boolean;

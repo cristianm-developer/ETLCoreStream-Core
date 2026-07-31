@@ -2,6 +2,7 @@
  * RowObject represents the internal shape of a row processed by the system.
  * It typically contains the parsed `value` object and internal metadata fields.
  */
+import type { OrchestratorContext } from "@/core/orchestrator/orchestrator-native/stateMachine/schemes/context";
 import type { RowObject } from "./row-object";
 
 /**
@@ -46,5 +47,5 @@ export type Exporter = {
    * records. Useful for aggregation, streaming to files, or sending the stream
    * to external services. The callback should resolve when processing completes.
    */
-  callback?: (stream: ReadableStream) => Promise<void>;
+  callback?: (stream: ReadableStream<any>, context: OrchestratorContext) => Promise<void>;
 };

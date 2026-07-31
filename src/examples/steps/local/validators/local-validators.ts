@@ -40,8 +40,7 @@ export const onlyNumeric = (headerKey: string, errorCode?: string): LocalStepVal
  */
 export const regex = (
   headerKey: string,
-  pattern: string,
-  flags: string = "",
+  pattern: RegExp,
   errorCode?: string
 ): LocalStepValidator => ({
   headerKey,
@@ -49,7 +48,6 @@ export const regex = (
   name: "Regex Pattern",
   fn: (value: string, row: any, ...args: any[]) => {
     const regexPattern: string = args[0];
-    const regexFlags: string = args[1] ?? "";
     if (!regexPattern) {
       return {
         isValid: false,
@@ -60,8 +58,7 @@ export const regex = (
       };
     }
     try {
-      const regex = new RegExp(regexPattern, regexFlags);
-      const isValid = regex.test(value);
+      const isValid = pattern.test(value);
       return {
         isValid,
         validationCode: "REGEX_PATTERN",
@@ -79,7 +76,7 @@ export const regex = (
       };
     }
   },
-  args: [pattern, flags],
+  args: [pattern],
 });
 
 /**

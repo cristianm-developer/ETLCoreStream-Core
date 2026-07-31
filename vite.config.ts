@@ -43,7 +43,7 @@ export default defineConfig({
       formats: ["es", "cjs"],
     },
     rollupOptions: {
-      external: ["rxjs", "papaparse","lodash-es", "streamsaver", "xstate","@preact/signals-core"],
+      external: ["rxjs", "papaparse", "lodash-es", "streamsaver", "xstate", "@preact/signals-core"],
     },
     sourcemap: false,
     emptyOutDir: true,

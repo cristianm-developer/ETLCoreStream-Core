@@ -82,7 +82,7 @@ export const LocalStepFnsExample = {
        *
        * @param regexPattern - The regular expression pattern to test the value against.
        */
-      regex: (regexPattern: string) => regex(headerKey, regexPattern, errorCode),
+      regex: (regexPattern: RegExp) => regex(headerKey, regexPattern, errorCode),
       /**
        * Returns a validator that enforces a minimum string length for `headerKey`.
        *

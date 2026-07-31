@@ -68,6 +68,10 @@ export class ExporterNativeModule implements IExporterModule {
     let dataKeys: string[] = diccLabels ? Object.values(diccLabels) : [];
 
     try {
+      const bomBuffer = encoder.encode("﻿");
+      await writer.write(bomBuffer);
+      bytesWritten += bomBuffer.length;
+
       if (diccLabels) {
         const headerText = Object.values(diccLabels).join(",") + "\n";
         const headerBuffer = encoder.encode(headerText);

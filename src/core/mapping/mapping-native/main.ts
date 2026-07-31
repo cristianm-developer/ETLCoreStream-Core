@@ -172,6 +172,13 @@ export class MappingModule implements IMappingModule {
       }
 
       const canBeMapped = rowKeys.length >= layout.headers.filter((e) => e.required).length;
+
+      this.logger.log(
+        "mapping details" + JSON.stringify({ canBeMapped, rowKeys, layoutHeaders: layout.headers }),
+        "debug",
+        "handleRemap",
+        this.id
+      );
       if (canBeMapped && this.options.onRemapFn) {
         let mapValue: [string, string][] | null = null;
         let attemps = 0;

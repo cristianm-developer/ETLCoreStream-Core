@@ -163,6 +163,15 @@ export interface IOrchestratorModule {
   }>;
 
   /**
+   * Observable that emits the current errors map.
+   */
+  errorsMap$: Observable<Map<string, number> | null>;
+  /**
+   * Signal exposing the current errors map synchronously.
+   */
+  errorsMap: ReadonlySignal<Map<string, number> | null>;
+
+  /**
    * Observable that emits the current step(s) the orchestrator is executing.
    */
   step$: Observable<string[]>;

@@ -64,6 +64,28 @@ export const mainStateMachine = (orchestratorContext: Partial<OrchestratorContex
       ESTIMATED_ROWS_UPDATED: {
         actions: assign(({ event }) => ({ totalEstimatedRows: event.totalEstimatedRows })),
       },
+      UPDATE_ERRORS_SET: {
+        actions: assign(({ event, context }) => {
+          const _context = context as OrchestratorContext;
+          const incomingErrorMap = event.errorsMap ?? new Map<string, number>();
+          const updatedErrorMap = new Map<string, number>(_context.errorsMap);
+
+          incomingErrorMap.forEach((value, key) => {
+            const currentValue = updatedErrorMap.get(key) ?? 0;
+            updatedErrorMap.set(key, currentValue + value);
+          });
+
+          updatedErrorMap.forEach((v, k) => {
+            if (v <= 0) {
+              updatedErrorMap.delete(k);
+            }
+          });
+
+          return {
+            errorsMap: updatedErrorMap,
+          } as Partial<OrchestratorContext>;
+        }),
+      },
     },
   }) as any;
 };

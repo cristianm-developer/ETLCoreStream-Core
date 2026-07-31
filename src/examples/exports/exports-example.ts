@@ -1,10 +1,12 @@
+import type { OrchestratorContext } from "@/core/orchestrator/orchestrator-native/stateMachine/schemes/context";
+import type { Exporter } from "@/shared/schemes/exporter";
 import type { RowObject } from "@/shared/schemes/row-object";
-import type { ReadableStream } from "stream/web";
 
 /**
  * Exports only name and email from the record
  */
 export const ExportJustNameAndEmail = {
+  name: "ExportJustNameAndEmail",
   fn: (row: RowObject) => ({
     name: row.value.name,
     email: row.value.email,
@@ -13,7 +15,7 @@ export const ExportJustNameAndEmail = {
     name: "Nombre Completo",
     email: "Correo Electrónico",
   },
-};
+} satisfies Exporter;
 
 /**
  * Exports complete record information with transformations
@@ -59,6 +61,7 @@ export const ExportValidEmailsOnly = {
  * Exports data grouped by country with callback to process and aggregate stream
  */
 export const ExportGroupedByCountry = {
+  name: "ExportGroupedByCountry",
   fn: (row: RowObject) => ({
     country: row.value.country || "Unknown",
     name: row.value.name,
@@ -69,7 +72,7 @@ export const ExportGroupedByCountry = {
     name: "Nombre del Contacto",
     email: "Email",
   },
-  callback: async (stream: ReadableStream<any>) => {
+  callback: async (stream: ReadableStream<any>, context: OrchestratorContext) => {
     const reader = stream.getReader();
     const decoder = new TextDecoder();
 
@@ -111,7 +114,7 @@ export const ExportGroupedByCountry = {
       reader.releaseLock();
     }
   },
-};
+} satisfies Exporter;
 
 /**
  * Exports for CSV delivery with specific format
@@ -137,6 +140,7 @@ export const ExportForCSV = {
  * Exports with stream validation and statistics
  */
 export const ExportWithValidation = {
+  name: "ExportWithValidation",
   fn: (row: RowObject) => ({
     name: row.value.name,
     email: row.value.email,
@@ -153,7 +157,7 @@ export const ExportWithValidation = {
     hasError: "Tiene Error",
     rowId: "ID Registro",
   },
-  callback: async (stream: ReadableStream<any>) => {
+  callback: async (stream: ReadableStream<any>, context: OrchestratorContext) => {
     const reader = stream.getReader();
     const decoder = new TextDecoder();
 
@@ -203,4 +207,4 @@ export const ExportWithValidation = {
       reader.releaseLock();
     }
   },
-};
+} satisfies Exporter;

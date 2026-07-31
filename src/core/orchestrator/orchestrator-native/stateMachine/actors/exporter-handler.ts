@@ -2,6 +2,7 @@ import type { IExporterModule } from "@/core/exporter/i-exporter-module";
 import type { IPersistenceModule } from "@/core/persistence/i-persistence-module";
 import type { LayoutBase, RowFilter } from "@/shared";
 import { fromPromise } from "xstate";
+import type { OrchestratorContext } from "../schemes/context";
 
 export type ExporterHandlerInput = {
   exportId: string;
@@ -12,11 +13,21 @@ export type ExporterHandlerInput = {
   filter: RowFilter;
   file: File;
   abortSignal: AbortSignal;
+  context: OrchestratorContext;
 };
 
 export const exporterHandler = fromPromise<void, ExporterHandlerInput>(async ({ input }) => {
-  const { exportId, layout, target, persistenceModule, exporterModule, filter, file, abortSignal } =
-    input;
+  const {
+    exportId,
+    layout,
+    target,
+    persistenceModule,
+    exporterModule,
+    filter,
+    file,
+    abortSignal,
+    context,
+  } = input;
 
   const exportKey = exportId;
   const exportObj = layout.exports.find((e) => e.name === exportKey);
@@ -36,7 +47,7 @@ export const exporterHandler = fromPromise<void, ExporterHandlerInput>(async ({ 
   const resultStream = await exporterModule.exportStream(stream, exportObj.fn, abortSignal);
 
   if (target == "Stream") {
-    await exportObj.callback?.(resultStream);
+    await exportObj.callback?.(resultStream, context);
   } else {
     await exporterModule.exportToCsv(
       resultStream,

@@ -114,6 +114,11 @@ export class OrchestratorModule implements IOrchestratorModule {
   notification$: Observable<Notification | null> = this.notificationSubject.asObservable();
   logs$!: Observable<Log>;
 
+  private errorsMapSubject = new BehaviorSubject<Map<string, number> | null>(null);
+  errorsMap$: Observable<Map<string, number> | null> = this.errorsMapSubject.asObservable();
+  private errorsMapSignal = signal<Map<string, number> | null>(null);
+  errorsMap = computed(() => this.errorsMapSignal.value);
+
   private id!: string;
   private provider!: ProviderModule;
   private logger!: ILoggerModule;
@@ -314,6 +319,18 @@ export class OrchestratorModule implements IOrchestratorModule {
         .subscribe((val) => {
           this.recoverPointSubject.next(val);
           this.recoverPointSignal.value = val;
+        })
+    );
+
+    this.subscriptions.add(
+      snapshot$
+        .pipe(
+          map((s) => (s.context as OrchestratorContext).errorsMap),
+          distinctUntilChanged(isEqual)
+        )
+        .subscribe((val) => {
+          this.errorsMapSubject.next(val);
+          this.errorsMapSignal.value = val;
         })
     );
   };
